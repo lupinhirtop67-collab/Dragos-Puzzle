@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE VAULT // DRAGOS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #030303;
+            color: #00ffcc;
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 255, 204, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 204, 0.04) 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+        .box {
+            width: 95%;
+            max-width: 650px;
+            background: rgba(5, 5, 5, 0.92);
+            border: 1px solid #00ffcc;
+            padding: 40px;
+            border-radius: 6px;
+            box-shadow: 0 0 50px rgba(0, 255, 204, 0.1), inset 0 0 30px rgba(0, 255, 204, 0.04);
+            text-align: center;
+            position: relative;
+        }
+        .header {
+            font-size: 0.75em;
+            opacity: 0.5;
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 12px;
+        }
+        .progress { display: flex; gap: 8px; justify-content: center; margin-bottom: 25px; }
+        .pip { width: 30px; height: 4px; background: #222; border-radius: 2px; }
+        .pip.active { background: #00ffcc; box-shadow: 0 0 8px #00ffcc; }
+        .pip.done { background: #ff0050; }
+        .stage-title { font-size: 1.3em; color: #fff; margin-bottom: 20px; letter-spacing: 2px; }
+        .clue {
+            font-size: 1em; margin-bottom: 25px; line-height: 1.7; color: #bbb;
+            text-align: left; background: #080808; padding: 20px; border-left: 3px solid #ff0050;
+        }
+        .mono { color: #ff0050; font-weight: bold; letter-spacing: 2px; font-size: 1.1em; }
+        input {
+            width: 100%; padding: 15px; background: #000; border: 1px solid #333;
+            color: #00ffcc; font-family: inherit; font-size: 1em; text-align: center;
+            outline: none; margin-bottom: 15px; border-radius: 4px;
+        }
+        input:focus { border-color: #00ffcc; box-shadow: 0 0 15px rgba(0, 255, 204, 0.2); }
+        button {
+            padding: 15px 40px; background: #00ffcc; color: #000; border: none;
+            font-family: inherit; font-weight: 700; font-size: 1em; cursor: pointer;
+            border-radius: 4px; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.2s; width: 100%;
+        }
+        button:hover { background: #fff; box-shadow: 0 0 20px #00ffcc; }
+        button:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; }
+        .error { color: #ff0050; margin-top: 15px; font-size: 0.85em; min-height: 20px; }
+        .hidden { display: none !important; }
+        .win-screen {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border-radius: 6px; z-index: 10; padding: 20px; animation: flash 0.6s ease-out;
+        }
+        .win-screen h1 { color: #00ffcc; font-size: 2.2em; margin-bottom: 15px; text-shadow: 0 0 25px #00ffcc; }
+        .win-screen p { color: #fff; font-size: 1.1em; margin: 5px 0; }
+        .win-screen .sub { color: #555; font-size: 0.85em; margin-top: 20px; }
+        @keyframes flash { 0% { background: #00ffcc; } 100% { background: #000; } }
+        .glitch-text { animation: glitch 1s infinite; }
+        @keyframes glitch {
+            0%, 100% { text-shadow: 0 0 5px #00ffcc; }
+            50% { text-shadow: 2px 0 #ff0050, -2px 0 #00ffcc; }
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="header">VAULT.SYS // SECURITY OVERRIDE // TARGET: DRAGOS</div>
+        <div class="progress">
+            <div class="pip" id="pip1"></div>
+            <div class="pip" id="pip2"></div>
+            <div class="pip" id="pip3"></div>
+            <div class="pip" id="pip4"></div>
+            <div class="pip" id="pip5"></div>
+        </div>
+
+        <div id="stage1">
+            <div class="stage-title">STAGE 1 // REFLECTION</div>
+            <div class="clue">
+                A word is sent through the looking glass.<br>
+                What reads backward is its inverse.<br><br>
+                Decode: <span class="mono">rorrim</span>
+            </div>
+            <input type="text" id="ans1" placeholder="INPUT ANSWER..." autocomplete="off">
+            <button onclick="check(1)">VERIFY</button>
+            <div class="error" id="err1"></div>
+        </div>
+
+        <div id="stage2" class="hidden">
+            <div class="stage-title">STAGE 2 // SHIFT</div>
+            <div class="clue">
+                A Caesar's blade cuts three deep.<br>
+                To find the truth, the alphabet must weep.<br><br>
+                Decode: <span class="mono">fklihu</span>
+            </div>
+            <input type="text" id="ans2" placeholder="INPUT ANSWER..." autocomplete="off">
+            <button onclick="check(2)">VERIFY</button>
+            <div class="error" id="err2"></div>
+        </div>
+
+        <div id="stage3" class="hidden">
+            <div class="stage-title">STAGE 3 // RESONANCE</div>
+            <div class="clue">
+                I have no body, but I bounce back.<br>
+                Shout at the void, I answer in track.<br>
+                Every word I repeat, never alone.<br>
+                What am I?
+            </div>
+            <input type="text" id="ans3" placeholder="INPUT ANSWER..." autocomplete="off">
+            <button onclick="check(3)">VERIFY</button>
+            <div class="error" id="err3"></div>
+        </div>
+
+        <div id="stage4" class="hidden">
+            <div class="stage-title">STAGE 4 // THE SUM</div>
+            <div class="clue">
+                Find the missing number:<br>
+                <span class="mono">2, 6, 12, 20, 30, 42, ?</span><br><br>
+                (The pattern is geometric. The gap between gaps.)
+            </div>
+            <input type="text" id="ans4" placeholder="INPUT NUMBER..." autocomplete="off">
+            <button onclick="check(4)">VERIFY</button>
+            <div class="error" id="err4"></div>
+        </div>
+
+        <div id="stage5" class="hidden">
+            <div class="stage-title">STAGE 5 // IDENTITY</div>
+            <div class="clue">
+                You made it to the core.<br>
+                The final key is your name,<br>
+                followed by the word for a king.<br><br>
+                No spaces. Lowercase.
+            </div>
+            <input type="text" id="ans5" placeholder="INPUT FINAL KEY..." autocomplete="off">
+            <button onclick="check(5)">UNLOCK VAULT</button>
+            <div class="error" id="err5"></div>
+        </div>
+
+        <div id="win" class="win-screen hidden">
+            <h1 class="glitch-text">VAULT UNLOCKED</h1>
+            <p>You beat the lock, Dragos.</p>
+            <p style="color:#ff0050;">The king gets his crown.</p>
+            <p class="sub">— Terminal built by your friend</p>
+        </div>
+    </div>
+
+    <script>
+        const answers = {
+            1: ['mirror'],
+            2: ['cipher'],
+            3: ['echo'],
+            4: ['56'],
+            5: ['dragosrege', 'dragosking']
+        };
+
+        function check(stage) {
+            const input = document.getElementById('ans' + stage);
+            const err = document.getElementById('err' + stage);
+            const val = input.value.trim().toLowerCase();
+
+            if (answers[stage].includes(val)) {
+                err.style.color = '#00ffcc';
+                err.innerText = 'ACCESS GRANTED.';
+                document.getElementById('pip' + stage).classList.add('done');
+                document.getElementById('stage' + stage).classList.add('hidden');
+                
+                if (stage < 5) {
+                    document.getElementById('stage' + (stage + 1)).classList.remove('hidden');
+                    document.getElementById('pip' + (stage + 1)).classList.add('active');
+                } else {
+                    document.getElementById('win').classList.remove('hidden');
+                }
+            } else {
+                err.innerText = 'INCORRECT. LOCKOUT IN 5s...';
+                input.disabled = true;
+                let countdown = 5;
+                const timer = setInterval(() => {
+                    countdown--;
+                    if (countdown <= 0) {
+                        clearInterval(timer);
+                        err.innerText = 'TRY AGAIN.';
+                        input.disabled = false;
+                        input.focus();
+                    } else {
+                        err.innerText = `INCORRECT. RETRY IN ${countdown}s`;
+                    }
+                }, 1000);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                for (let i = 1; i <= 5; i++) {
+                    if (!document.getElementById('stage' + i).classList.contains('hidden')) {
+                        check(i);
+                        break;
+                    }
+                }
+            }
+        });
+
+        document.getElementById('pip1').classList.add('active');
+    </script>
+</body>
+</html>
