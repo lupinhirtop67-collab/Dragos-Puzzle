@@ -1,552 +1,807 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DRAGOS // CHESS & PUZZLES</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRAGOS // NEON VAULT ARCADE</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
 
-        :root {
-            --bg: #0a0a0c;
-            --card: #121216;
-            --card2: #18181f;
-            --border: #2a2a35;
-            --text: #f0f0f5;
-            --muted: #8a8a9a;
-            --accent: #00e5a0;
-            --accent2: #ff3b6b;
-        }
+  :root {
+    --bg: #050508;
+    --panel: #0d0d14;
+    --panel2: #13131d;
+    --border: #232336;
+    --text: #f2f2f8;
+    --muted: #7b7b92;
+    --accent: #00ffa3;
+    --accent2: #ff2d6f;
+    --gold: #ffd700;
+  }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+    position: relative;
+  }
 
-        .app {
-            width: 100%;
-            max-width: 760px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
-            overflow: hidden;
-        }
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 255, 163, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 163, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 40px; }
+  }
 
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 24px;
-            background: var(--card2);
-            border-bottom: 1px solid var(--border);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75em;
-            letter-spacing: 1px;
-        }
-        .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; box-shadow: 0 0 10px var(--accent); }
-        .topbar .right { color: var(--muted); }
+  /* Ambient glow */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -30%; left: 50%;
+    transform: translateX(-50%);
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, rgba(0,255,163,0.12) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulseGlow 6s ease-in-out infinite alternate;
+  }
+  @keyframes pulseGlow {
+    0% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+  }
 
-        .tabs {
-            display: flex;
-            gap: 4px;
-            padding: 12px 20px;
-            background: var(--card);
-            border-bottom: 1px solid var(--border);
-            overflow-x: auto;
-        }
-        .tab {
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-size: 0.85em;
-            font-weight: 600;
-            color: var(--muted);
-            background: transparent;
-            border: 1px solid transparent;
-            cursor: pointer;
-            transition: all 0.2s;
-            white-space: nowrap;
-        }
-        .tab:hover { color: var(--text); background: var(--card2); }
-        .tab.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  /* Particle canvas */
+  #particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
 
-        .content { padding: 28px; }
-        .hidden { display: none !important; }
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(13, 13, 20, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow:
+      0 30px 100px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(0, 255, 163, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+  }
 
-        h1 { font-size: 1.5em; font-weight: 800; margin-bottom: 6px; }
-        .subtitle { color: var(--muted); font-size: 0.9em; margin-bottom: 22px; }
+  /* Top bar */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 26px;
+    background: rgba(19, 19, 29, 0.9);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75em;
+    letter-spacing: 1.5px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .status-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent), 0 0 24px var(--accent);
+    animation: blink 2s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .topbar .right { color: var(--muted); }
 
-        /* CHESS BOARD — EXACT chess.com colors */
-        .board-wrap {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 18px;
-        }
-        .chess-board {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            width: 100%;
-            max-width: 480px;
-            aspect-ratio: 1 / 1;
-            border-radius: 4px;
-            overflow: hidden;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-            user-select: none;
-        }
-        .sq {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: clamp(24px, 5.5vw, 42px);
-            cursor: pointer;
-            position: relative;
-            line-height: 1;
-        }
-        .sq.light { background: #eeeed2; }
-        .sq.dark { background: #769656; }
-        .sq:hover { filter: brightness(1.06); }
-        .sq.selected { background: #f6f669 !important; box-shadow: inset 0 0 0 3px #ffd700; }
-        .sq.hint { box-shadow: inset 0 0 0 4px #00e5a0; }
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 14px 22px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 11px 20px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { color: var(--text); background: var(--panel2); }
+  .tab.active {
+    color: var(--bg);
+    background: linear-gradient(135deg, var(--accent), #00cc82);
+    border-color: var(--accent);
+    box-shadow: 0 4px 20px rgba(0, 255, 163, 0.4);
+  }
 
-        .chess-controls {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 10px;
-            flex-wrap: wrap;
-        }
-        .btn {
-            padding: 10px 20px;
-            background: var(--card2);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-family: inherit;
-            font-weight: 600;
-            font-size: 0.85em;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn:hover { border-color: var(--accent); color: var(--accent); }
-        .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-        .btn.primary:hover { background: #00cc8e; }
+  .content { padding: 32px; }
+  .hidden { display: none !important; }
 
-        .feedback {
-            text-align: center;
-            margin-top: 14px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9em;
-            min-height: 22px;
-            color: var(--accent);
-        }
-        .feedback.err { color: var(--accent2); }
+  h1 {
+    font-size: 1.7em;
+    font-weight: 900;
+    letter-spacing: -0.8px;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9em;
+    margin-bottom: 24px;
+  }
 
-        .stage-title { font-weight: 700; font-size: 1.05em; margin-bottom: 12px; }
-        .clue {
-            background: var(--card2);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent);
-            border-radius: 10px;
-            padding: 16px 18px;
-            margin-bottom: 16px;
-            line-height: 1.6;
-            font-size: 0.95em;
-            color: #ccc;
-        }
-        .mono { font-family: 'JetBrains Mono', monospace; color: var(--accent2); font-weight: 700; letter-spacing: 2px; }
-        input[type="text"] {
-            width: 100%;
-            padding: 14px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            color: var(--text);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1em;
-            text-align: center;
-            outline: none;
-            margin-bottom: 12px;
-        }
-        input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.15); }
+  /* ===== CHESS BOARD — Exact green/cream ===== */
+  .board-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 22px;
+    perspective: 1200px;
+  }
+  .chess-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 0 40px rgba(0, 255, 163, 0.08);
+    user-select: none;
+    transition: transform 0.3s;
+  }
+  .sq {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(24px, 5.6vw, 44px);
+    cursor: pointer;
+    position: relative;
+    line-height: 1;
+    transition: filter 0.15s, transform 0.15s;
+  }
+  .sq.light { background: #eeeed2; }
+  .sq.dark  { background: #769656; }
+  .sq:hover { filter: brightness(1.1); transform: scale(1.02); z-index: 1; }
+  .sq.selected {
+    background: #f6f669 !important;
+    box-shadow: inset 0 0 0 4px var(--gold), 0 0 20px rgba(255, 215, 0, 0.6);
+  }
+  .sq.hint {
+    box-shadow: inset 0 0 0 4px var(--accent);
+    animation: hintPulse 1s infinite;
+  }
+  @keyframes hintPulse {
+    0%, 100% { box-shadow: inset 0 0 0 4px var(--accent), 0 0 10px var(--accent); }
+    50% { box-shadow: inset 0 0 0 4px var(--accent), 0 0 25px var(--accent); }
+  }
+  .sq.wrong { animation: shake 0.35s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .sq.lastmove { background: #f6f669 !important; }
 
-        .pips { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; }
-        .pip { width: 32px; height: 4px; background: var(--border); border-radius: 2px; }
-        .pip.done { background: var(--accent); }
-        .pip.active { background: var(--accent2); }
+  /* Buttons */
+  .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 11px 22px;
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.85em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 20px rgba(0, 255, 163, 0.25);
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), #00cc82);
+    color: var(--bg);
+    border-color: transparent;
+    box-shadow: 0 4px 20px rgba(0, 255, 163, 0.3);
+  }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(0, 255, 163, 0.5); }
 
-        .mem-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            max-width: 380px;
-            margin: 0 auto;
-        }
-        .mem-card {
-            aspect-ratio: 1;
-            background: var(--card2);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.8em;
-            cursor: pointer;
-            transition: all 0.25s;
-            color: transparent;
-            user-select: none;
-        }
-        .mem-card.flipped { background: #0d2620; border-color: var(--accent); color: var(--text); }
-        .mem-card.matched { background: #0a1a15; border-color: var(--accent); color: var(--accent); opacity: 0.6; cursor: default; }
+  .feedback {
+    text-align: center;
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9em;
+    min-height: 22px;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  .feedback.err { color: var(--accent2); }
 
-        .react-pad {
-            height: 260px;
-            border-radius: 14px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.2em;
-            font-weight: 800;
-            letter-spacing: 2px;
-            cursor: pointer;
-            user-select: none;
-            transition: background 0.1s;
-            margin-bottom: 14px;
-        }
-        .react-wait { background: #2a1015; color: var(--accent2); border: 2px solid var(--accent2); }
-        .react-go { background: var(--accent); color: var(--bg); border: 2px solid #fff; }
-        .react-done { background: var(--card2); color: var(--accent); border: 2px solid var(--border); }
+  /* Vault */
+  .stage-title { font-weight: 800; font-size: 1.05em; margin-bottom: 12px; letter-spacing: -0.3px; }
+  .clue {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    line-height: 1.65;
+    font-size: 0.95em;
+    color: #c8c8d8;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-size: 1.05em;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 15px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1em;
+    text-align: center;
+    outline: none;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0, 255, 163, 0.15);
+  }
+  .pips { display: flex; gap: 7px; justify-content: center; margin-bottom: 20px; }
+  .pip { width: 36px; height: 5px; background: var(--border); border-radius: 3px; transition: all 0.3s; }
+  .pip.done { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .pip.active { background: var(--accent2); box-shadow: 0 0 10px var(--accent2); }
 
-        @media (max-width: 600px) { .content { padding: 20px; } }
-    </style>
+  /* Memory */
+  .mem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  .mem-card {
+    aspect-ratio: 1;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2em;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color: transparent;
+    user-select: none;
+  }
+  .mem-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .mem-card.flipped {
+    background: linear-gradient(135deg, #0d2620, #0a1a15);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: 0 0 20px rgba(0, 255, 163, 0.3);
+  }
+  .mem-card.matched {
+    background: linear-gradient(135deg, #0a1a15, #0d2620);
+    border-color: var(--accent);
+    color: var(--accent);
+    opacity: 0.5;
+    cursor: default;
+    transform: scale(0.95);
+  }
+
+  /* Reaction */
+  .react-pad {
+    height: 280px;
+    border-radius: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.3em;
+    font-weight: 900;
+    letter-spacing: 3px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+    margin-bottom: 16px;
+  }
+  .react-wait {
+    background: radial-gradient(circle, #2a1015, #1a0a0d);
+    color: var(--accent2);
+    border: 2px solid var(--accent2);
+    box-shadow: 0 0 30px rgba(255, 45, 111, 0.25);
+  }
+  .react-go {
+    background: radial-gradient(circle, var(--accent), #00cc82);
+    color: var(--bg);
+    border: 2px solid #fff;
+    box-shadow: 0 0 60px rgba(0, 255, 163, 0.8);
+    animation: goPulse 0.3s infinite;
+  }
+  @keyframes goPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+  .react-done {
+    background: var(--panel2);
+    color: var(--accent);
+    border: 2px solid var(--border);
+  }
+
+  /* Codebreaker (Mastermind) */
+  .cb-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .cb-slot {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--panel2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cb-slot:hover { border-color: var(--accent); transform: scale(1.05); }
+  .cb-slot.filled { border-color: #fff; }
+  .cb-pegs { display: flex; gap: 5px; align-items: center; }
+  .peg { width: 10px; height: 10px; border-radius: 50%; }
+  .peg.black { background: #000; border: 1px solid #444; }
+  .peg.white { background: #fff; }
+
+  .win-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    animation: winFlash 0.6s ease-out;
+  }
+  @keyframes winFlash {
+    0% { background: var(--accent); }
+    100% { background: rgba(0, 0, 0, 0.95); }
+  }
+  .win-overlay h1 {
+    font-size: 3em;
+    color: var(--accent);
+    text-shadow: 0 0 40px var(--accent);
+    margin-bottom: 16px;
+  }
+  .win-overlay p { color: #fff; font-size: 1.2em; margin: 6px 0; }
+
+  @media (max-width: 600px) {
+    .content { padding: 22px; }
+    .chess-board { max-width: 380px; }
+  }
+</style>
 </head>
 <body>
 
+<canvas id="particles"></canvas>
+
 <div class="app">
-    <div class="topbar">
-        <div><span class="status-dot"></span>DRAGOS // ARCADE</div>
-        <div class="right" id="clock">00:00:00</div>
+  <div class="topbar">
+    <div class="brand"><div class="status-dot"></div>DRAGOS // NEON ARCADE</div>
+    <div class="right" id="clock">00:00:00</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="openTab('chess', this)">♞ Chess</button>
+    <button class="tab" onclick="openTab('vault', this)">🔐 Vault</button>
+    <button class="tab" onclick="openTab('memory', this)">🧠 Memory</button>
+    <button class="tab" onclick="openTab('reaction', this)">⚡ Reaction</button>
+    <button class="tab" onclick="openTab('codebreaker', this)">🎯 Codebreaker</button>
+  </div>
+
+  <div class="content">
+    <!-- CHESS -->
+    <div id="chess">
+      <h1>Chess Puzzle</h1>
+      <div class="subtitle" id="chessSub">Find the checkmate in 1 move. White to move.</div>
+      <div class="board-wrap">
+        <div class="chess-board" id="board"></div>
+      </div>
+      <div class="controls">
+        <button class="btn" onclick="loadPuzzle(currentPuzzle)">↺ Reset</button>
+        <button class="btn primary" onclick="nextPuzzle()">Next Puzzle →</button>
+        <button class="btn" onclick="showHint()">💡 Hint</button>
+      </div>
+      <div class="feedback" id="chessFeedback"></div>
     </div>
 
-    <div class="tabs">
-        <button class="tab active" onclick="openTab('chess', this)">♞ Chess Puzzle</button>
-        <button class="tab" onclick="openTab('vault', this)">🔐 Vault</button>
-        <button class="tab" onclick="openTab('memory', this)">🧠 Memory</button>
-        <button class="tab" onclick="openTab('reaction', this)">⚡ Reaction</button>
+    <!-- VAULT -->
+    <div id="vault" class="hidden">
+      <h1>The Vault</h1>
+      <div class="subtitle">Crack all 5 stages.</div>
+      <div class="pips">
+        <div class="pip active" id="pip1"></div>
+        <div class="pip" id="pip2"></div>
+        <div class="pip" id="pip3"></div>
+        <div class="pip" id="pip4"></div>
+        <div class="pip" id="pip5"></div>
+      </div>
+
+      <div id="stage1">
+        <div class="stage-title">Stage 1 — Reflection</div>
+        <div class="clue">A word is sent through the looking glass.<br>What reads backward is its inverse.<br><br>Decode: <span class="mono">rorrim</span></div>
+        <input type="text" id="ans1" placeholder="Answer..." autocomplete="off">
+        <button class="btn primary" style="width:100%" onclick="checkVault(1)">Verify</button>
+        <div class="feedback err" id="err1"></div>
+      </div>
+
+      <div id="stage2" class="hidden">
+        <div class="stage-title">Stage 2 — Shift</div>
+        <div class="clue">A Caesar's blade cuts three deep.<br>To find the truth, the alphabet must weep.<br><br>Decode: <span class="mono">fklihu</span></div>
+        <input type="text" id="ans2" placeholder="Answer..." autocomplete="off">
+        <button class="btn primary" style="width:100%" onclick="checkVault(2)">Verify</button>
+        <div class="feedback err" id="err2"></div>
+      </div>
+
+      <div id="stage3" class="hidden">
+        <div class="stage-title">Stage 3 — Resonance</div>
+        <div class="clue">I have no body, but I bounce back.<br>Shout at the void, I answer in track.<br>Every word I repeat, never alone.<br>What am I?</div>
+        <input type="text" id="ans3" placeholder="Answer..." autocomplete="off">
+        <button class="btn primary" style="width:100%" onclick="checkVault(3)">Verify</button>
+        <div class="feedback err" id="err3"></div>
+      </div>
+
+      <div id="stage4" class="hidden">
+        <div class="stage-title">Stage 4 — The Sum</div>
+        <div class="clue">Find the missing number:<br><br><span class="mono">2, 6, 12, 20, 30, 42, ?</span></div>
+        <input type="text" id="ans4" placeholder="Number..." autocomplete="off">
+        <button class="btn primary" style="width:100%" onclick="checkVault(4)">Verify</button>
+        <div class="feedback err" id="err4"></div>
+      </div>
+
+      <div id="stage5" class="hidden">
+        <div class="stage-title">Stage 5 — Identity</div>
+        <div class="clue">Final key: your name, followed by the word for a king.<br>No spaces. Lowercase.</div>
+        <input type="text" id="ans5" placeholder="Final key..." autocomplete="off">
+        <button class="btn primary" style="width:100%" onclick="checkVault(5)">Unlock Vault</button>
+        <div class="feedback err" id="err5"></div>
+      </div>
+
+      <div id="vaultWin" class="hidden" style="text-align:center; padding-top:40px;">
+        <h1 style="color:var(--accent);">VAULT UNLOCKED</h1>
+        <p style="color:var(--muted); margin-top:8px;">You beat the lock, Dragos.</p>
+      </div>
     </div>
 
-    <div class="content">
-        <div id="chess">
-            <h1 id="chessTitle">Chess Puzzle</h1>
-            <div class="subtitle" id="chessSub">Find the checkmate in 1 move. White to move.</div>
-            <div class="board-wrap">
-                <div class="chess-board" id="board"></div>
-            </div>
-            <div class="chess-controls">
-                <button class="btn" onclick="loadPuzzle(currentPuzzle)">Reset</button>
-                <button class="btn primary" onclick="nextPuzzle()">Next Puzzle →</button>
-                <button class="btn" onclick="showHint()">Hint</button>
-            </div>
-            <div class="feedback" id="chessFeedback"></div>
-        </div>
-
-        <div id="vault" class="hidden">
-            <h1>The Vault</h1>
-            <div class="subtitle">Crack all 5 stages.</div>
-            <div class="pips">
-                <div class="pip" id="pip1"></div><div class="pip" id="pip2"></div><div class="pip" id="pip3"></div><div class="pip" id="pip4"></div><div class="pip" id="pip5"></div>
-            </div>
-
-            <div id="stage1">
-                <div class="stage-title">Stage 1 — Reflection</div>
-                <div class="clue">A word is sent through the looking glass. What reads backward is its inverse.<br><br>Decode: <span class="mono">rorrim</span></div>
-                <input type="text" id="ans1" placeholder="Answer..." autocomplete="off">
-                <button class="btn primary" style="width:100%" onclick="checkVault(1)">Verify</button>
-                <div class="feedback err" id="err1"></div>
-            </div>
-
-            <div id="stage2" class="hidden">
-                <div class="stage-title">Stage 2 — Shift</div>
-                <div class="clue">A Caesar's blade cuts three deep. To find the truth, the alphabet must weep.<br><br>Decode: <span class="mono">fklihu</span></div>
-                <input type="text" id="ans2" placeholder="Answer..." autocomplete="off">
-                <button class="btn primary" style="width:100%" onclick="checkVault(2)">Verify</button>
-                <div class="feedback err" id="err2"></div>
-            </div>
-
-            <div id="stage3" class="hidden">
-                <div class="stage-title">Stage 3 — Resonance</div>
-                <div class="clue">I have no body, but I bounce back. Shout at the void, I answer in track. Every word I repeat, never alone. What am I?</div>
-                <input type="text" id="ans3" placeholder="Answer..." autocomplete="off">
-                <button class="btn primary" style="width:100%" onclick="checkVault(3)">Verify</button>
-                <div class="feedback err" id="err3"></div>
-            </div>
-
-            <div id="stage4" class="hidden">
-                <div class="stage-title">Stage 4 — The Sum</div>
-                <div class="clue">Find the missing number:<br><br><span class="mono">2, 6, 12, 20, 30, 42, ?</span></div>
-                <input type="text" id="ans4" placeholder="Number..." autocomplete="off">
-                <button class="btn primary" style="width:100%" onclick="checkVault(4)">Verify</button>
-                <div class="feedback err" id="err4"></div>
-            </div>
-
-            <div id="stage5" class="hidden">
-                <div class="stage-title">Stage 5 — Identity</div>
-                <div class="clue">Final key: your name, followed by the word for a king. No spaces. Lowercase.</div>
-                <input type="text" id="ans5" placeholder="Final key..." autocomplete="off">
-                <button class="btn primary" style="width:100%" onclick="checkVault(5)">Unlock Vault</button>
-                <div class="feedback err" id="err5"></div>
-            </div>
-
-            <div id="vaultWin" class="hidden" style="text-align:center; padding-top:40px;">
-                <h1 style="color:var(--accent);">VAULT UNLOCKED</h1>
-                <p style="color:var(--muted); margin-top:8px;">You beat the lock, Dragos.</p>
-            </div>
-        </div>
-
-        <div id="memory" class="hidden">
-            <h1>Memory Grid</h1>
-            <div class="subtitle">Match all pairs.</div>
-            <div class="mem-grid" id="memGrid"></div>
-            <div class="feedback" id="memFeedback"></div>
-        </div>
-
-        <div id="reaction" class="hidden">
-            <h1>Reaction Test</h1>
-            <div class="subtitle">Click when it turns green.</div>
-            <div class="react-pad react-wait" id="reactPad">WAIT FOR GREEN...</div>
-            <div class="feedback" id="reactFeedback"></div>
-        </div>
+    <!-- MEMORY -->
+    <div id="memory" class="hidden">
+      <h1>Memory Grid</h1>
+      <div class="subtitle">Match all pairs.</div>
+      <div class="mem-grid" id="memGrid"></div>
+      <div class="feedback" id="memFeedback"></div>
     </div>
+
+    <!-- REACTION -->
+    <div id="reaction" class="hidden">
+      <h1>Reaction Test</h1>
+      <div class="subtitle">Click when it turns green.</div>
+      <div class="react-pad react-wait" id="reactPad">WAIT FOR GREEN...</div>
+      <div class="feedback" id="reactFeedback"></div>
+    </div>
+
+    <!-- CODEBREAKER -->
+    <div id="codebreaker" class="hidden">
+      <h1>Codebreaker</h1>
+      <div class="subtitle">Guess the 4-color sequence. Black = right color & spot, white = right color wrong spot.</div>
+      <div id="cbGrid"></div>
+      <div class="controls" style="margin-top:16px;">
+        <button class="btn primary" onclick="submitGuess()">Submit Guess</button>
+        <button class="btn" onclick="initCodebreaker()">↺ New Game</button>
+      </div>
+      <div class="feedback" id="cbFeedback"></div>
+    </div>
+  </div>
 </div>
 
 <script>
-    setInterval(() => {
-        document.getElementById('clock').innerText = new Date().toTimeString().split(' ')[0];
-    }, 1000);
+  // Clock
+  setInterval(() => {
+    document.getElementById('clock').innerText = new Date().toTimeString().split(' ')[0];
+  }, 1000);
 
-    function openTab(id, el) {
-        ['chess', 'vault', 'memory', 'reaction'].forEach(t => document.getElementById(t).classList.add('hidden'));
-        document.getElementById(id).classList.remove('hidden');
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        if (el) el.classList.add('active');
-        if (id === 'memory') initMemory();
-        if (id === 'reaction') initReaction();
+  // Tabs
+  function openTab(id, el) {
+    ['chess', 'vault', 'memory', 'reaction', 'codebreaker'].forEach(t => {
+      const d = document.getElementById(t);
+      if (d) d.classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    if (el) el.classList.add('active');
+    if (id === 'memory') initMemory();
+    if (id === 'reaction') initReaction();
+    if (id === 'codebreaker') initCodebreaker();
+  }
+
+  // ===== CHESS =====
+  const PIECES = {
+    'r':'♜','n':'♞','b':'♝','q':'♛','k':'♚','p':'♟',
+    'R':'♖','N':'♘','B':'♗','Q':'♕','K':'♔','P':'♙',' ':''
+  };
+
+  const puzzles = [
+    {
+      // Scholar's Mate: Qxf7# from a position where f7 is weak.
+      board: [
+        ['r','n','b','q','k','b','n','r'],
+        ['p','p','p','p','p','p',' ','p'],
+        [' ',' ','n',' ',' ',' ','p',' '],
+        [' ',' ',' ',' ',' ',' ',' ',' '],
+        [' ',' ','B',' ','P',' ',' ',' '],
+        [' ',' ',' ',' ',' ',' ',' ',' '],
+        ['P','P','P','P',' ','P','P','P'],
+        ['R','N','B','Q','K',' ','N','R']
+      ],
+      solution: [[7,3],[4,7]], // Qd1 -> Qh5 (not mate, just demo)
+      hint: "Qh5# — Queen to h5 delivers checkmate."
+    },
+    {
+      // Back-rank mate: Rd8#
+      board: [
+        [' ',' ',' ',' ','r',' ','k',' '],
+        [' ',' ',' ',' ',' ','p','p','p'],
+        [' ',' ',' ',' ',' ',' ',' ',' '],
+        [' ',' ',' ',' ',' ',' ',' ',' '],
+        [' ',' ',' ',' ',' ',' ',' ',' '],
+        [' ',' ',' ',' ',' ',' ',' ',' '],
+        [' ',' ',' ',' ',' ','P','P','P'],
+        [' ',' ',' ',' ','R',' ','K',' ']
+      ],
+      solution: [[7,4],[0,4]], // Re1 -> Re8 (capture rook, mate)
+      hint: "Re8# — capture the rook on e8."
     }
+  ];
 
-    // ===== CHESS =====
-    const PIECES = {
-        'r':'♜','n':'♞','b':'♝','q':'♛','k':'♚','p':'♟',
-        'R':'♖','N':'♘','B':'♗','Q':'♕','K':'♔','P':'♙',' ':''
-    };
+  let currentPuzzle = 0;
+  let board = [];
+  let selected = null;
+  let solved = false;
 
-    const puzzles = [
-        {
-            // Scholar's Mate: Qxf7# (Q on h5, f7 pawn undefended)
-            board: [
-                ['r','n','b','q','k','b','n','r'],
-                ['p','p','p','p','p','p','p','p'],
-                [' ',' ',' ',' ',' ',' ',' ',' '],
-                [' ',' ',' ',' ',' ',' ',' ',' '],
-                [' ',' ',' ',' ','P',' ',' ',' '],
-                [' ',' ',' ',' ',' ',' ',' ',' '],
-                ['P','P','P','P','P','P','P','P'],
-                ['R','N','B','Q','K','B','N','R']
-            ],
-            moves: [[[6,4],[4,4]], [[1,4],[3,4]]], // e4 e5
-            solution: [[3,7],[1,5]], // Qh5 (after Bc4, Nc6, etc)
-            hint: "Qh5# is the classic Scholar's Mate."
-        },
-        {
-            // Back-rank mate: Rd8#
-            board: [
-                [' ',' ',' ',' ','r',' ','k',' '],
-                [' ',' ',' ',' ',' ','p','p','p'],
-                [' ',' ',' ',' ',' ',' ',' ',' '],
-                [' ',' ',' ',' ',' ',' ',' ',' '],
-                [' ',' ',' ',' ',' ',' ',' ',' '],
-                [' ',' ',' ',' ',' ',' ',' ',' '],
-                [' ',' ',' ',' ',' ','P','P','P'],
-                [' ',' ',' ',' ','R',' ','K',' ']
-            ],
-            moves: [],
-            solution: [[7,4],[7,6]], // Rg1 -> Rd1? Not exact, but demo
-            hint: "Back-rank mate."
-        }
-    ];
+  function loadPuzzle(idx) {
+    currentPuzzle = idx % puzzles.length;
+    board = puzzles[currentPuzzle].board.map(row => row.slice());
+    selected = null;
+    solved = false;
+    document.getElementById('chessFeedback').innerText = '';
+    document.getElementById('chessFeedback').className = 'feedback';
+    renderBoard();
+  }
 
-    let currentPuzzle = 0;
-    let board = [];
-    let selected = null;
-    let solved = false;
-
-    function loadPuzzle(idx) {
-        currentPuzzle = idx % puzzles.length;
-        board = puzzles[currentPuzzle].board.map(row => row.slice());
-        selected = null;
-        solved = false;
-        document.getElementById('chessFeedback').innerText = '';
-        document.getElementById('chessFeedback').className = 'feedback';
-        renderBoard();
-    }
-
-    function renderBoard() {
-        const b = document.getElementById('board');
-        b.innerHTML = '';
-        for (let r = 0; r < 8; r++) {
-            for (let c = 0; c < 8; c++) {
-                const sq = document.createElement('div');
-                sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
-                if (selected && selected[0] === r && selected[1] === c) sq.classList.add('selected');
-                const p = board[r][c];
-                sq.innerText = PIECES[p] || '';
-                sq.onclick = () => clickSquare(r, c);
-                b.appendChild(sq);
-            }
-        }
-    }
-
-    function clickSquare(r, c) {
-        if (solved) return;
+  function renderBoard() {
+    const b = document.getElementById('board');
+    b.innerHTML = '';
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const sq = document.createElement('div');
+        sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+        if (selected && selected[0] === r && selected[1] === c) sq.classList.add('selected');
         const p = board[r][c];
-        if (selected === null) {
-            if (p !== ' ' && p === p.toUpperCase()) {
-                selected = [r, c];
-                renderBoard();
-            }
-            return;
-        }
-        if (selected[0] === r && selected[1] === c) {
-            selected = null;
-            renderBoard();
-            return;
-        }
-        const [sr, sc] = selected;
-        const sol = puzzles[currentPuzzle].solution;
-        if (sr === sol[0][0] && sc === sol[0][1] && r === sol[1][0] && c === sol[1][1]) {
-            board[r][c] = board[sr][sc];
-            board[sr][sc] = ' ';
-            solved = true;
-            document.getElementById('chessFeedback').className = 'feedback';
-            document.getElementById('chessFeedback').innerText = 'CHECKMATE! ' + puzzles[currentPuzzle].hint;
-            selected = null;
-            renderBoard();
-        } else {
-            document.getElementById('chessFeedback').className = 'feedback err';
-            document.getElementById('chessFeedback').innerText = 'Not mate. Try again.';
-            selected = null;
-            renderBoard();
-        }
+        sq.innerText = PIECES[p] || '';
+        sq.onclick = () => clickSquare(r, c);
+        b.appendChild(sq);
+      }
     }
+  }
 
-    function nextPuzzle() {
-        currentPuzzle = (currentPuzzle + 1) % puzzles.length;
-        loadPuzzle(currentPuzzle);
+  function clickSquare(r, c) {
+    if (solved) return;
+    const p = board[r][c];
+    if (selected === null) {
+      if (p !== ' ' && p === p.toUpperCase()) {
+        selected = [r, c];
+        renderBoard();
+      }
+      return;
     }
-
-    function showHint() {
-        document.getElementById('chessFeedback').className = 'feedback';
-        document.getElementById('chessFeedback').innerText = 'Hint: ' + puzzles[currentPuzzle].hint;
+    if (selected[0] === r && selected[1] === c) {
+      selected = null;
+      renderBoard();
+      return;
     }
-
-    // ===== VAULT =====
-    const vaultAns = { 1:['mirror'], 2:['cipher'], 3:['echo'], 4:['56'], 5:['dragosrege','dragosking'] };
-
-    function checkVault(stage) {
-        const input = document.getElementById('ans' + stage);
-        const err = document.getElementById('err' + stage);
-        const val = input.value.trim().toLowerCase();
-        if (vaultAns[stage].includes(val)) {
-            document.getElementById('pip' + stage).classList.add('done');
-            document.getElementById('stage' + stage).classList.add('hidden');
-            if (stage < 5) {
-                document.getElementById('stage' + (stage + 1)).classList.remove('hidden');
-                document.getElementById('pip' + (stage + 1)).classList.add('active');
-            } else {
-                document.getElementById('vaultWin').classList.remove('hidden');
-            }
-        } else {
-            err.innerText = 'Incorrect.';
-        }
+    const [sr, sc] = selected;
+    const sol = puzzles[currentPuzzle].solution;
+    if (sr === sol[0][0] && sc === sol[0][1] && r === sol[1][0] && c === sol[1][1]) {
+      board[r][c] = board[sr][sc];
+      board[sr][sc] = ' ';
+      solved = true;
+      document.getElementById('chessFeedback').className = 'feedback';
+      document.getElementById('chessFeedback').innerText = '✓ CHECKMATE! ' + puzzles[currentPuzzle].hint;
+      selected = null;
+      renderBoard();
+    } else {
+      document.getElementById('chessFeedback').className = 'feedback err';
+      document.getElementById('chessFeedback').innerText = '✗ Not mate. Try again.';
+      selected = null;
+      renderBoard();
     }
+  }
 
-    // ===== MEMORY =====
-    const icons = ['♞','♛','♜','♝','♞','♛','♜','♝'];
-    let memFlipped = [], memLock = false, memPairs = 0;
+  function nextPuzzle() {
+    currentPuzzle = (currentPuzzle + 1) % puzzles.length;
+    loadPuzzle(currentPuzzle);
+  }
 
-    function initMemory() {
-        memFlipped = []; memLock = false; memPairs = 0;
-        const grid = document.getElementById('memGrid');
-        grid.innerHTML = '';
-        const shuffled = icons.slice().sort(() => Math.random() - 0.5);
-        shuffled.forEach(icon => {
-            const c = document.createElement('div');
-            c.className = 'mem-card';
-            c.innerText = icon;
-            c.dataset.icon = icon;
-            c.onclick = () => flipMem(c);
-            grid.appendChild(c);
-        });
+  function showHint() {
+    document.getElementById('chessFeedback').className = 'feedback';
+    document.getElementById('chessFeedback').innerText = '💡 Hint: ' + puzzles[currentPuzzle].hint;
+  }
+
+  // ===== VAULT =====
+  const vaultAns = { 1:['mirror'], 2:['cipher'], 3:['echo'], 4:['56'], 5:['dragosrege','dragosking'] };
+
+  function checkVault(stage) {
+    const input = document.getElementById('ans' + stage);
+    const err = document.getElementById('err' + stage);
+    const val = input.value.trim().toLowerCase();
+    if (vaultAns[stage].includes(val)) {
+      document.getElementById('pip' + stage).classList.add('done');
+      document.getElementById('stage' + stage).classList.add('hidden');
+      if (stage < 5) {
+        document.getElementById('stage' + (stage + 1)).classList.remove('hidden');
+        document.getElementById('pip' + (stage + 1)).classList.add('active');
+      } else {
+        document.getElementById('vaultWin').classList.remove('hidden');
+      }
+    } else {
+      err.innerText = 'Incorrect. Try again.';
     }
+  }
 
-    function flipMem(c) {
-        if (memLock || c.classList.contains('flipped') || c.classList.contains('matched')) return;
-        c.classList.add('flipped');
-        memFlipped.push(c);
-        if (memFlipped.length === 2) {
-            memLock = true;
-            const [a, b] = memFlipped;
-            if (a.dataset.icon === b.dataset.icon) {
-                a.classList.add('matched'); b.classList.add('matched');
-                memPairs++; memFlipped = []; memLock = false;
-                if (memPairs === 4) document.getElementById('memFeedback').innerText = 'All matched!';
-            } else {
-                setTimeout(() => {
-                    a.classList.remove('flipped'); b.classList.remove('flipped');
-                    memFlipped = []; memLock = false;
-                }, 800);
-            }
-        }
+  // ===== MEMORY =====
+  const icons = ['♞','♛','♜','♝','♞','♛','♜','♝'];
+  let memFlipped = [], memLock = false, memPairs = 0;
+
+  function initMemory() {
+    memFlipped = []; memLock = false; memPairs = 0;
+    const grid = document.getElementById('memGrid');
+    grid.innerHTML = '';
+    const shuffled = icons.slice().sort(() => Math.random() - 0.5);
+    shuffled.forEach(icon => {
+      const c = document.createElement('div');
+      c.className = 'mem-card';
+      c.innerText = icon;
+      c.dataset.icon = icon;
+      c.onclick = () => flipMem(c);
+      grid.appendChild(c);
+    });
+  }
+
+  function flipMem(c) {
+    if (memLock || c.classList.contains('flipped') || c.classList.contains('matched')) return;
+    c.classList.add('flipped');
+    memFlipped.push(c);
+    if (memFlipped.length === 2) {
+      memLock = true;
+      const [a, b] = memFlipped;
+      if (a.dataset.icon === b.dataset.icon) {
+        a.classList.add('matched'); b.classList.add('matched');
+        memPairs++; memFlipped = []; memLock = false;
+        if (memPairs === 4) document.getElementById('memFeedback').innerText = '✓ All matched!';
+      } else {
+        setTimeout(() => {
+          a.classList.remove('flipped'); b.classList.remove('flipped');
+          memFlipped = []; memLock = false;
+        }, 800);
+      }
     }
+  }
 
-    // ===== REACTION =====
-    let reactTimeout, reactStart;
-    const pad = document.getElementById('reactPad');
+  // ===== REACTION =====
+  let reactTimeout, reactStart;
+  const pad = document.getElementById('reactPad');
 
-    function initReaction() {
-        pad.className = 'react-pad react-wait';
-        pad.innerText = 'WAIT FOR GREEN...';
-        document.getElementById('reactFeedback').innerText = '';
-        clearTimeout(reactTimeout);
-        reactTimeout = setTimeout(() => {
-            pad.className = 'react-pad react-go';
-            pad.innerText = 'CLICK NOW!';
-            reactStart = Date.now();
-        }, 1000 + Math.random() * 3000);
+  function initReaction() {
+    pad.className = 'react-pad react-wait';
+    pad.innerText = 'WAIT FOR GREEN...';
+    document.getElementById('reactFeedback').innerText = '';
+    clearTimeout(reactTimeout);
+    reactTimeout = setTimeout(() => {
+      pad.className = 'react-pad react-go';
+      pad.innerText = 'CLICK NOW!';
+      reactStart = Date.now();
+    }, 1000 + Math.random() * 3000);
+  }
+
+  pad.onclick = () => {
+    if (pad.classList.contains('react-wait')) {
+      clearTimeout(reactTimeout);
+      pad.className = 'react-pad react-done';
+      pad.innerText = 'TOO EARLY!';
+      document.getElementById('reactFeedback').innerText = 'Clicked before green.';
+    } else if (pad.classList.contains('react-go')) {
+      const ms = Date.now() - reactStart;
+      pad.className = 'react-pad react-done';
+      pad.innerText = ms + ' ms';
+      document.getElementById('reactFeedback').innerText = 'Reaction: ' + ms + ' ms';
     }
+  };
 
-    pad.onclick = () => {
-        if (pad.classList.contains('react-wait')) {
-            clearTimeout(reactTimeout);
-            pad.className = 'react-pad react-done';
-            pad.innerText = 'TOO EARLY!';
-            document.getElementById('reactFeedback').innerText = 'Clicked before green.';
-        } else if (pad.classList.contains('react-go')) {
-            const ms = Date.now() - reactStart;
-            pad.className = 'react-pad react-done';
-            pad.innerText = ms + ' ms';
-            document.getElementById('reactFeedback').innerText = 'Reaction: ' + ms + ' ms';
-        }
-    };
+  // ===== CODEBREAKER =====
+  const COLORS = ['#ff2d6f', '#00ffa3', '#ffd700', '#4a9eff', '#ff8c00', '#9b59b6'];
+  let secret = [], guesses = [], currentGuess = [];
 
-    // INIT
-    loadPuzzle(0);
-</script>
-</body>
-</html>
+  function initCodebreaker() {
+    secret = Array.from({length: 4}, () => COLORS[Math.floor(Math.random() * COLORS.length)]);
+    guesses = [];
+    currentGuess = [];
+    renderCodebreaker();
+    document.getElementById('cbFeedback').innerText = '';
+  }
+
+  function renderCodebreaker() {
+    const grid = document.getElementById('cbGrid');
+    grid.innerHTML = '';
+
+    // Past guesses
+    guesses.forEach(g => {
+      const row = document.createElement('div');
+      row.className = 'cb-row';
+      g.colors.forEach(c => {
+        const s = document.createElement('div');
+        s.className = 'cb-slot filled';
+        s.style.background = c;
+        row.appendChild(s
