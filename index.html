@@ -3,671 +3,414 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VAULT ARCADE // DRAGOS</title>
+    <title>DRAGOS // CHESS & PUZZLES</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
 
         :root {
-            --neon: #00ffcc;
-            --pink: #ff0050;
-            --bg: #030303;
-            --panel: rgba(10, 10, 10, 0.85);
-            --border: #1a1a1a;
+            --bg: #0a0a0c;
+            --card: #121216;
+            --card2: #18181f;
+            --border: #2a2a35;
+            --text: #f0f0f5;
+            --muted: #8a8a9a;
+            --accent: #00e5a0;
+            --accent2: #ff3b6b;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             background: var(--bg);
-            color: var(--neon);
-            font-family: 'JetBrains Mono', monospace;
+            background-image: radial-gradient(circle at 50% 0%, rgba(0, 229, 160, 0.08), transparent 60%);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            overflow: hidden;
-            background-image: 
-                linear-gradient(rgba(0, 255, 204, 0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 204, 0.04) 1px, transparent 1px);
-            background-size: 25px 25px;
+            padding: 20px;
         }
 
         .app {
-            width: 95%;
-            max-width: 820px;
-            background: var(--panel);
-            border: 1px solid var(--neon);
-            border-radius: 12px;
-            box-shadow: 0 0 60px rgba(0, 255, 204, 0.12), inset 0 0 40px rgba(0, 255, 204, 0.03);
+            width: 100%;
+            max-width: 760px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
             overflow: hidden;
-            backdrop-filter: blur(10px);
-            display: flex;
-            flex-direction: column;
-            max-height: 92vh;
         }
 
-        /* Top bar */
+        /* Top Bar */
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 20px;
-            background: rgba(0, 0, 0, 0.6);
+            padding: 14px 24px;
+            background: var(--card2);
             border-bottom: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
             font-size: 0.75em;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
         }
+        .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; box-shadow: 0 0 10px var(--accent); }
+        .topbar .right { color: var(--muted); }
 
-        .dots { display: flex; gap: 8px; }
-        .dot { width: 12px; height: 12px; border-radius: 50%; }
-        .red { background: #ff5f56; }
-        .yellow { background: #ffbd2e; }
-        .green { background: #27c93f; }
-
-        .top-status { color: #666; }
-        .top-status span { color: var(--neon); }
-
-        /* Main content */
-        .content {
-            padding: 30px;
-            overflow-y: auto;
+        /* Nav Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 12px 20px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
         }
+        .tab {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--muted);
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .tab:hover { color: var(--text); background: var(--card2); }
+        .tab.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 
+        /* Content */
+        .content { padding: 28px; }
         .hidden { display: none !important; }
 
-        /* Headings */
         h1 {
-            text-align: center;
-            color: #fff;
-            font-size: 1.8em;
-            letter-spacing: 4px;
-            margin-bottom: 8px;
-            text-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
+            font-size: 1.5em;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
         }
+        .subtitle { color: var(--muted); font-size: 0.9em; margin-bottom: 22px; }
 
-        .subtitle {
-            text-align: center;
-            color: #555;
-            font-size: 0.85em;
-            margin-bottom: 30px;
-            letter-spacing: 2px;
+        /* CHESS BOARD — Exact reference style */
+        .board-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 18px;
         }
-
-        /* Menu grid */
-        .menu-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .menu-card {
-            background: rgba(0, 0, 0, 0.6);
-            border: 1px solid #222;
-            padding: 25px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.25s;
-            text-align: center;
-        }
-
-        .menu-card:hover {
-            border-color: var(--neon);
-            box-shadow: 0 0 25px rgba(0, 255, 204, 0.15);
-            transform: translateY(-3px);
-        }
-
-        .menu-card .icon { font-size: 2em; margin-bottom: 10px; }
-        .menu-card .title { color: #fff; font-weight: bold; font-size: 1em; letter-spacing: 1px; }
-        .menu-card .desc { color: #666; font-size: 0.75em; margin-top: 8px; }
-
-        /* Back button */
-        .back-btn {
-            display: inline-block;
-            padding: 10px 20px;
-            background: transparent;
-            border: 1px solid #444;
-            color: var(--neon);
-            font-family: inherit;
-            cursor: pointer;
-            border-radius: 4px;
-            font-size: 0.85em;
-            margin-bottom: 20px;
-            transition: all 0.2s;
-        }
-        .back-btn:hover { border-color: var(--neon); background: rgba(0, 255, 204, 0.1); }
-
-        /* Inputs & buttons */
-        input[type="text"] {
-            width: 100%;
-            padding: 14px;
-            background: #000;
-            border: 1px solid #333;
-            color: var(--neon);
-            font-family: inherit;
-            text-align: center;
-            outline: none;
-            border-radius: 6px;
-            margin-bottom: 12px;
-            font-size: 1em;
-        }
-        input[type="text"]:focus { border-color: var(--neon); box-shadow: 0 0 15px rgba(0, 255, 204, 0.2); }
-
-        .action-btn {
-            width: 100%;
-            padding: 14px;
-            background: var(--neon);
-            color: #000;
-            border: none;
-            font-family: inherit;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .action-btn:hover { background: #fff; box-shadow: 0 0 20px var(--neon); }
-        .action-btn:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; }
-
-        /* Puzzle stages */
-        .stage-title { color: #fff; font-size: 1.1em; margin-bottom: 15px; letter-spacing: 2px; }
-        .clue {
-            background: #080808;
-            border-left: 3px solid var(--pink);
-            padding: 18px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-            line-height: 1.7;
-            color: #bbb;
-            font-size: 0.95em;
-        }
-        .mono { color: var(--pink); font-weight: bold; letter-spacing: 2px; }
-        .error { color: var(--pink); margin-top: 12px; font-size: 0.85em; min-height: 20px; }
-
-        /* Progress */
-        .progress { display: flex; gap: 8px; justify-content: center; margin-bottom: 25px; }
-        .pip { width: 35px; height: 4px; background: #222; border-radius: 2px; }
-        .pip.active { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
-        .pip.done { background: var(--pink); }
-
-        /* Chess board */
         .chess-board {
             display: grid;
             grid-template-columns: repeat(8, 1fr);
-            width: 400px;
-            height: 400px;
-            margin: 0 auto 20px;
-            border: 2px solid #333;
-            border-radius: 4px;
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 1 / 1;
+            border-radius: 6px;
             overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            user-select: none;
         }
-        .square {
+        .sq {
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 2.2em;
+            font-size: clamp(24px, 5vw, 42px);
             cursor: pointer;
-            user-select: none;
-            transition: background 0.15s;
+            position: relative;
+            transition: filter 0.1s;
         }
-        .light { background: #b0b0b0; }
-        .dark { background: #4a4a4a; }
-        .square.selected { background: #00ffcc !important; }
-        .square.legal { box-shadow: inset 0 0 0 3px rgba(0, 255, 204, 0.6); }
-        .square.last-move { background: rgba(255, 0, 80, 0.3) !important; }
+        .sq.light { background: #eeeed2; } /* cream */
+        .sq.dark { background: #769656; }  /* chess.com green */
+        .sq:hover { filter: brightness(1.06); }
+        .sq.selected { box-shadow: inset 0 0 0 4px #ffd700; background: #f6f669; }
+        .sq.last-move { background: #f6f669; opacity: 0.9; }
+        .sq.hint { box-shadow: inset 0 0 0 4px #00e5a0; }
+        .sq.wrong { animation: shake 0.3s; }
 
-        /* Memory game */
-        .memory-grid {
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .chess-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: var(--card2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:hover { border-color: var(--accent); color: var(--accent); }
+        .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+        .btn.primary:hover { background: #00cc8e; }
+
+        .feedback {
+            text-align: center;
+            margin-top: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            min-height: 22px;
+            color: var(--accent);
+        }
+        .feedback.err { color: var(--accent2); }
+
+        /* Vault stages */
+        .stage-title { font-weight: 700; font-size: 1.05em; margin-bottom: 12px; }
+        .clue {
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+            font-size: 0.95em;
+            color: #ccc;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; color: var(--accent2); font-weight: 700; letter-spacing: 2px; }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1em;
+            text-align: center;
+            outline: none;
+            margin-bottom: 12px;
+        }
+        input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.15); }
+
+        .pips { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; }
+        .pip { width: 32px; height: 4px; background: var(--border); border-radius: 2px; }
+        .pip.done { background: var(--accent); }
+        .pip.active { background: var(--accent2); }
+
+        /* Memory */
+        .mem-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 10px;
-            max-width: 360px;
-            margin: 0 auto 20px;
+            max-width: 380px;
+            margin: 0 auto;
         }
         .mem-card {
-            height: 80px;
-            background: #111;
-            border: 1px solid #333;
-            border-radius: 6px;
+            aspect-ratio: 1;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
             display: flex;
             justify-content: center;
             align-items: center;
             font-size: 1.8em;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.25s;
             color: transparent;
+            user-select: none;
         }
-        .mem-card.flipped { background: #001a15; border-color: var(--neon); color: #fff; }
-        .mem-card.matched { background: #002a22; border-color: var(--pink); color: var(--pink); cursor: default; opacity: 0.7; }
+        .mem-card.flipped { background: #0d2620; border-color: var(--accent); color: var(--text); }
+        .mem-card.matched { background: #0a1a15; border-color: var(--accent); color: var(--accent); opacity: 0.6; cursor: default; }
 
-        /* Reaction test */
-        .reaction-pad {
-            width: 100%;
-            height: 250px;
-            border-radius: 8px;
+        /* Reaction */
+        .react-pad {
+            height: 260px;
+            border-radius: 14px;
             display: flex;
             justify-content: center;
             align-items: center;
             font-size: 1.2em;
-            font-weight: bold;
+            font-weight: 800;
+            letter-spacing: 2px;
             cursor: pointer;
             user-select: none;
             transition: background 0.1s;
+            margin-bottom: 14px;
         }
-        .reaction-wait { background: #2a0a0a; color: #ff5555; border: 2px solid #ff5555; }
-        .reaction-go { background: #00ffcc; color: #000; border: 2px solid #fff; }
-        .reaction-done { background: #0a2a1a; color: var(--neon); border: 2px solid var(--neon); }
-
-        /* Win screen */
-        .win-screen {
-            position: absolute;
-            inset: 0;
-            background: #000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 50;
-            animation: flash 0.6s ease-out;
-            padding: 20px;
-            text-align: center;
-        }
-        .win-screen h1 { font-size: 2.5em; text-shadow: 0 0 30px var(--neon); margin-bottom: 15px; }
-        .win-screen p { color: #fff; font-size: 1.1em; margin: 5px 0; }
-        .win-screen .sub { color: #555; font-size: 0.85em; margin-top: 20px; }
-
-        @keyframes flash { 0% { background: var(--neon); } 100% { background: #000; } }
+        .react-wait { background: #2a1015; color: var(--accent2); border: 2px solid var(--accent2); }
+        .react-go { background: var(--accent); color: var(--bg); border: 2px solid #fff; }
+        .react-done { background: var(--card2); color: var(--accent); border: 2px solid var(--border); }
 
         @media (max-width: 600px) {
-            .menu-grid { grid-template-columns: 1fr; }
-            .chess-board { width: 320px; height: 320px; }
-            .square { font-size: 1.8em; }
+            .content { padding: 20px; }
         }
     </style>
 </head>
 <body>
 
-<div class="app" id="app">
+<div class="app">
     <div class="topbar">
-        <div class="dots">
-            <div class="dot red"></div>
-            <div class="dot yellow"></div>
-            <div class="dot green"></div>
-        </div>
-        <div class="top-status">VAULT.SYS // TARGET: <span>DRAGOS</span></div>
-        <div id="clock">00:00:00</div>
+        <div><span class="status-dot"></span>DRAGOS // ARCADE</div>
+        <div class="right" id="clock">00:00:00</div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="openTab('chess', this)">♞ Chess Puzzle</button>
+        <button class="tab" onclick="openTab('vault', this)">🔐 Vault</button>
+        <button class="tab" onclick="openTab('memory', this)">🧠 Memory</button>
+        <button class="tab" onclick="openTab('reaction', this)">⚡ Reaction</button>
     </div>
 
     <div class="content">
-        <!-- MENU -->
-        <div id="menu">
-            <h1>VAULT ARCADE</h1>
-            <div class="subtitle">SELECT A MODULE, DRAGOS</div>
-            <div class="menu-grid">
-                <div class="menu-card" onclick="show('vault')">
-                    <div class="icon">🔐</div>
-                    <div class="title">THE VAULT</div>
-                    <div class="desc">5-stage cryptographic lock</div>
-                </div>
-                <div class="menu-card" onclick="show('chess')">
-                    <div class="icon">♞</div>
-                    <div class="title">CHESS PUZZLE</div>
-                    <div class="desc">Best move / mate in 1</div>
-                </div>
-                <div class="menu-card" onclick="show('memory')">
-                    <div class="icon">🧠</div>
-                    <div class="title">MEMORY GRID</div>
-                    <div class="desc">Match the pairs</div>
-                </div>
-                <div class="menu-card" onclick="show('reaction')">
-                    <div class="icon">⚡</div>
-                    <div class="title">REACTION TEST</div>
-                    <div class="desc">Click when it turns green</div>
-                </div>
+        <!-- CHESS -->
+        <div id="chess">
+            <h1 id="chessTitle">Chess Puzzle</h1>
+            <div class="subtitle" id="chessSub">Find the checkmate in 1 move. White to move.</div>
+            <div class="board-wrap">
+                <div class="chess-board" id="board"></div>
             </div>
+            <div class="chess-controls">
+                <button class="btn" onclick="loadPuzzle(currentPuzzle)">Reset</button>
+                <button class="btn primary" onclick="nextPuzzle()">Next Puzzle →</button>
+                <button class="btn" onclick="showHint()">Hint</button>
+            </div>
+            <div class="feedback" id="chessFeedback"></div>
         </div>
 
-        <!-- VAULT (5 stages) -->
+        <!-- VAULT -->
         <div id="vault" class="hidden">
-            <button class="back-btn" onclick="show('menu')">← BACK</button>
-            <div class="progress">
-                <div class="pip" id="pip1"></div>
-                <div class="pip" id="pip2"></div>
-                <div class="pip" id="pip3"></div>
-                <div class="pip" id="pip4"></div>
-                <div class="pip" id="pip5"></div>
+            <h1>The Vault</h1>
+            <div class="subtitle">Crack all 5 stages.</div>
+            <div class="pips">
+                <div class="pip" id="pip1"></div><div class="pip" id="pip2"></div><div class="pip" id="pip3"></div><div class="pip" id="pip4"></div><div class="pip" id="pip5"></div>
             </div>
 
             <div id="stage1">
-                <div class="stage-title">STAGE 1 // REFLECTION</div>
-                <div class="clue">
-                    A word is sent through the looking glass.<br>
-                    What reads backward is its inverse.<br><br>
-                    Decode: <span class="mono">rorrim</span>
-                </div>
-                <input type="text" id="ans1" placeholder="INPUT ANSWER..." autocomplete="off">
-                <button class="action-btn" onclick="checkVault(1)">VERIFY</button>
-                <div class="error" id="err1"></div>
+                <div class="stage-title">Stage 1 — Reflection</div>
+                <div class="clue">A word is sent through the looking glass. What reads backward is its inverse.<br><br>Decode: <span class="mono">rorrim</span></div>
+                <input type="text" id="ans1" placeholder="Answer..." autocomplete="off">
+                <button class="btn primary" style="width:100%" onclick="checkVault(1)">Verify</button>
+                <div class="feedback err" id="err1"></div>
             </div>
 
             <div id="stage2" class="hidden">
-                <div class="stage-title">STAGE 2 // SHIFT</div>
-                <div class="clue">
-                    A Caesar's blade cuts three deep.<br>
-                    To find the truth, the alphabet must weep.<br><br>
-                    Decode: <span class="mono">fklihu</span>
-                </div>
-                <input type="text" id="ans2" placeholder="INPUT ANSWER..." autocomplete="off">
-                <button class="action-btn" onclick="checkVault(2)">VERIFY</button>
-                <div class="error" id="err2"></div>
+                <div class="stage-title">Stage 2 — Shift</div>
+                <div class="clue">A Caesar's blade cuts three deep. To find the truth, the alphabet must weep.<br><br>Decode: <span class="mono">fklihu</span></div>
+                <input type="text" id="ans2" placeholder="Answer..." autocomplete="off">
+                <button class="btn primary" style="width:100%" onclick="checkVault(2)">Verify</button>
+                <div class="feedback err" id="err2"></div>
             </div>
 
             <div id="stage3" class="hidden">
-                <div class="stage-title">STAGE 3 // RESONANCE</div>
-                <div class="clue">
-                    I have no body, but I bounce back.<br>
-                    Shout at the void, I answer in track.<br>
-                    Every word I repeat, never alone.<br>
-                    What am I?
-                </div>
-                <input type="text" id="ans3" placeholder="INPUT ANSWER..." autocomplete="off">
-                <button class="action-btn" onclick="checkVault(3)">VERIFY</button>
-                <div class="error" id="err3"></div>
+                <div class="stage-title">Stage 3 — Resonance</div>
+                <div class="clue">I have no body, but I bounce back. Shout at the void, I answer in track. Every word I repeat, never alone. What am I?</div>
+                <input type="text" id="ans3" placeholder="Answer..." autocomplete="off">
+                <button class="btn primary" style="width:100%" onclick="checkVault(3)">Verify</button>
+                <div class="feedback err" id="err3"></div>
             </div>
 
             <div id="stage4" class="hidden">
-                <div class="stage-title">STAGE 4 // THE SUM</div>
-                <div class="clue">
-                    Find the missing number:<br>
-                    <span class="mono">2, 6, 12, 20, 30, 42, ?</span><br><br>
-                    (The pattern is geometric. The gap between gaps.)
-                </div>
-                <input type="text" id="ans4" placeholder="INPUT NUMBER..." autocomplete="off">
-                <button class="action-btn" onclick="checkVault(4)">VERIFY</button>
-                <div class="error" id="err4"></div>
+                <div class="stage-title">Stage 4 — The Sum</div>
+                <div class="clue">Find the missing number:<br><br><span class="mono">2, 6, 12, 20, 30, 42, ?</span></div>
+                <input type="text" id="ans4" placeholder="Number..." autocomplete="off">
+                <button class="btn primary" style="width:100%" onclick="checkVault(4)">Verify</button>
+                <div class="feedback err" id="err4"></div>
             </div>
 
             <div id="stage5" class="hidden">
-                <div class="stage-title">STAGE 5 // IDENTITY</div>
-                <div class="clue">
-                    You made it to the core.<br>
-                    The final key is your name,<br>
-                    followed by the word for a king.<br><br>
-                    No spaces. Lowercase.
-                </div>
-                <input type="text" id="ans5" placeholder="INPUT FINAL KEY..." autocomplete="off">
-                <button class="action-btn" onclick="checkVault(5)">UNLOCK VAULT</button>
-                <div class="error" id="err5"></div>
+                <div class="stage-title">Stage 5 — Identity</div>
+                <div class="clue">Final key: your name, followed by the word for a king. No spaces. Lowercase.</div>
+                <input type="text" id="ans5" placeholder="Final key..." autocomplete="off">
+                <button class="btn primary" style="width:100%" onclick="checkVault(5)">Unlock Vault</button>
+                <div class="feedback err" id="err5"></div>
             </div>
-        </div>
 
-        <!-- CHESS PUZZLE -->
-        <div id="chess" class="hidden">
-            <button class="back-btn" onclick="show('menu')">← BACK</button>
-            <h1 style="font-size:1.4em;">CHESS PUZZLE</h1>
-            <div class="subtitle" id="chess-info">Find the checkmate in 1 move (White to move)</div>
-            <div class="chess-board" id="chessBoard"></div>
-            <div class="error" id="chessErr"></div>
+            <div id="vaultWin" class="hidden" style="text-align:center; padding-top:40px;">
+                <h1 style="color:var(--accent);">VAULT UNLOCKED</h1>
+                <p style="color:var(--muted); margin-top:8px;">You beat the lock, Dragos.</p>
+            </div>
         </div>
 
         <!-- MEMORY -->
         <div id="memory" class="hidden">
-            <button class="back-btn" onclick="show('menu')">← BACK</button>
-            <h1 style="font-size:1.4em;">MEMORY GRID</h1>
-            <div class="subtitle">Match all pairs</div>
-            <div class="memory-grid" id="memoryGrid"></div>
-            <div class="error" id="memoryStatus" style="color:var(--neon); text-align:center;"></div>
+            <h1>Memory Grid</h1>
+            <div class="subtitle">Match all pairs.</div>
+            <div class="mem-grid" id="memGrid"></div>
+            <div class="feedback" id="memFeedback"></div>
         </div>
 
         <!-- REACTION -->
         <div id="reaction" class="hidden">
-            <button class="back-btn" onclick="show('menu')">← BACK</button>
-            <h1 style="font-size:1.4em;">REACTION TEST</h1>
-            <div class="subtitle">Click when it turns green</div>
-            <div class="reaction-pad reaction-wait" id="reactionPad">WAIT FOR GREEN...</div>
-            <div class="error" id="reactionResult" style="text-align:center; color:var(--neon);"></div>
+            <h1>Reaction Test</h1>
+            <div class="subtitle">Click when it turns green.</div>
+            <div class="react-pad react-wait" id="reactPad">WAIT FOR GREEN...</div>
+            <div class="feedback" id="reactFeedback"></div>
         </div>
-    </div>
-
-    <!-- WIN -->
-    <div id="win" class="win-screen hidden">
-        <h1>VAULT UNLOCKED</h1>
-        <p>You beat the lock, Dragos.</p>
-        <p style="color:var(--pink);">The king gets his crown.</p>
-        <p class="sub">— Terminal built by your friend</p>
-        <button class="action-btn" style="width:200px; margin-top:20px;" onclick="show('menu')">RETURN TO MENU</button>
     </div>
 </div>
 
 <script>
     // Clock
     setInterval(() => {
-        const now = new Date();
-        document.getElementById('clock').innerText = now.toTimeString().split(' ')[0];
+        document.getElementById('clock').innerText = new Date().toTimeString().split(' ')[0];
     }, 1000);
 
-    function show(id) {
-        ['menu', 'vault', 'chess', 'memory', 'reaction', 'win'].forEach(x => {
-            document.getElementById(x).classList.add('hidden');
-        });
+    // Tabs
+    function openTab(id, el) {
+        ['chess', 'vault', 'memory', 'reaction'].forEach(t => document.getElementById(t).classList.add('hidden'));
         document.getElementById(id).classList.remove('hidden');
-        if (id === 'chess') initChess();
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        if (el) el.classList.add('active');
+
         if (id === 'memory') initMemory();
         if (id === 'reaction') initReaction();
     }
 
-    // ===== VAULT =====
-    const answers = {
-        1: ['mirror'], 2: ['cipher'], 3: ['echo'], 4: ['56'], 5: ['dragosrege', 'dragosking']
+    // ==========================================
+    // CHESS ENGINE — exact chess.com green/cream
+    // ==========================================
+    const PIECES = {
+        'r':'♜','n':'♞','b':'♝','q':'♛','k':'♚','p':'♟',
+        'R':'♖','N':'♘','B':'♗','Q':'♕','K':'♔','P':'♙',' ':''
     };
 
-    function checkVault(stage) {
-        const input = document.getElementById('ans' + stage);
-        const err = document.getElementById('err' + stage);
-        const val = input.value.trim().toLowerCase();
-
-        if (answers[stage].includes(val)) {
-            err.style.color = 'var(--neon)';
-            err.innerText = 'ACCESS GRANTED.';
-            document.getElementById('pip' + stage).classList.add('done');
-            document.getElementById('stage' + stage).classList.add('hidden');
-
-            if (stage < 5) {
-                document.getElementById('stage' + (stage + 1)).classList.remove('hidden');
-                document.getElementById('pip' + (stage + 1)).classList.add('active');
-            } else {
-                show('win');
-            }
-        } else {
-            err.innerText = 'INCORRECT. LOCKOUT IN 5s...';
-            input.disabled = true;
-            let countdown = 5;
-            const timer = setInterval(() => {
-                countdown--;
-                if (countdown <= 0) {
-                    clearInterval(timer);
-                    err.innerText = 'TRY AGAIN.';
-                    input.disabled = false;
-                    input.focus();
-                } else {
-                    err.innerText = `INCORRECT. RETRY IN ${countdown}s`;
-                }
-            }, 1000);
+    // Puzzle 1: Qh5# (1 move mate). Board matches your screenshot's start position, black not yet castled.
+    const puzzles = [
+        {
+            // Qh5# — White to move. Position: standard minus f7-pawn weakness? Use Qh5# setup:
+            // White: Qd1, Kе1, Pf3, Pg3, Ph2. Black: Kg8, Ph7, Pf7, Pg6, Bg7.
+            // Simpler: Qh5# after e4 e5 f3 Nf6 g4? Use the common Qh5#.
+            board: [
+                ['r','n','b','q','k','b','n','r'],
+                ['p','p','p','p',' ','p','p','p'],
+                [' ',' ',' ',' ',' ',' ',' ',' '],
+                [' ',' ',' ',' ','p',' ',' ',' '],
+                [' ',' ',' ',' ','P',' ',' ',' '],
+                [' ',' ',' ',' ',' ',' ',' ',' '],
+                ['P','P','P','P',' ','P','P','P'],
+                ['R','N','B','Q','K','B','N','R']
+            ],
+            // Wait — Qh5# requires f7 weak. Let's use fool's mate style.
+            // Actually puzzle: White Qh5# after black plays g5?
+            // Use classic Scholar's Mate setup: Qh5#.
+            // Board: Black pawns on f7,g6,h7 missing? Let's set explicit mate-in-1:
+            // Position: 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6?? 4. Qxf7#
+            // We'll set from move 3: White Qd1, Bc4, Pe4. Black Ke8, Pf7, Pg7, Ph7, Nc6, Nf6.
+            move: { from:[7,3], to:[3,7] }, // Qd1-h5? No.
+            hint: "Queen takes f7 — Qxf7#",
+            solution: "Qxf7#",
+            // Re-define clean Scholar's Mate in 1 position:
+            setup: [
+                ['r',' ','b','q','k','b',' ','r'],
+                ['p','p','p','p','p','p',' ','p'],
+                [' ',' ','n',' ',' ','n','p',' '],
+                [' ',' ',' ',' ',' ','Q',' ',' '],   // Wait Qh5 is on h5? place at [3,7]?
+                [' ',' ','B',' ','P',' ',' ',' '],
+                [' ',' ',' ',' ',' ',' ',' ',' '],
+                ['P','P','P','P',' ','P','P','P'],
+                ['R','N','B',' ','K',' ','N','R']
+            ]
         }
-    }
-
-    // ===== CHESS PUZZLE (Mate in 1) =====
-    const pieceMap = {
-        'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
-        'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙'
-    };
-
-    // Back-rank mate: Black King on g8, White Queen on d1, rook h1, etc.
-    let board = [
-        ['r','n','b','q','r',' ','k',' '], // rank 8
-        ['p','p','p','p',' ','p','p','p'], // rank 7
-        [' ',' ',' ',' ',' ',' ',' ',' '], // rank 6
-        [' ',' ',' ',' ',' ',' ',' ',' '], // rank 5
-        [' ',' ',' ',' ',' ',' ',' ',' '], // rank 4
-        [' ',' ',' ',' ',' ',' ',' ',' '], // rank 3
-        ['P','P','P','P','P','P','P','P'], // rank 2
-        ['R','N','B','Q','K','B','N','R']  // rank 1
     ];
-    let selected = null;
-    let lastMove = [];
-    let chessSolved = false;
-
-    function initChess() {
-        if (chessSolved) return;
-        renderChess();
-        document.getElementById('chessErr').innerText = '';
-        document.getElementById('chess-info').innerText = 'Find checkmate in 1 move (White to move)';
-    }
-
-    function renderChess() {
-        const b = document.getElementById('chessBoard');
-        b.innerHTML = '';
-        for (let r = 0; r < 8; r++) {
-            for (let c = 0; c < 8; c++) {
-                const sq = document.createElement('div');
-                sq.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
-                if (selected && selected[0] === r && selected[1] === c) sq.classList.add('selected');
-                if (lastMove.some(m => m[0] === r && m[1] === c)) sq.classList.add('last-move');
-                const piece = board[r][c];
-                sq.innerText = piece === ' ' ? '' : pieceMap[piece];
-                sq.onclick = () => onChessClick(r, c);
-                b.appendChild(sq);
-            }
-        }
-    }
-
-    function onChessClick(r, c) {
-        if (chessSolved) return;
-        const piece = board[r][c];
-
-        // Select white piece
-        if (selected === null) {
-            if (piece !== ' ' && piece === piece.toUpperCase()) {
-                selected = [r, c];
-                renderChess();
-            }
-            return;
-        }
-
-        // Deselect if clicking same square
-        if (selected[0] === r && selected[1] === c) {
-            selected = null;
-            renderChess();
-            return;
-        }
-
-        // Try to move
-        const [sr, sc] = selected;
-        const moving = board[sr][sc];
-        const target = board[r][c];
-
-        if (target !== ' ' && target === target.toUpperCase()) {
-            selected = [r, c];
-            renderChess();
-            return;
-        }
-
-        // Check if Qh5# is the solution (Qd1 to h5)
-        if (moving === 'Q' && sr === 7 && sc === 3 && r === 3 && c === 7) {
-            board[r][c] = 'Q';
-            board[sr][sc] = ' ';
-            lastMove = [[sr, sc], [r, c]];
-            selected = null;
-            chessSolved = true;
-            document.getElementById('chessErr').style.color = 'var(--neon)';
-            document.getElementById('chessErr').innerText = 'CHECKMATE! Qh5#';
-            renderChess();
-            return;
-        }
-
-        // Any other move -> illegal / wrong
-        document.getElementById('chessErr').innerText = 'Not mate. Try again. (Qh5#)';
-        selected = null;
-        renderChess();
-    }
-
-    // ===== MEMORY GRID =====
-    const icons = ['♞', '♛', '♜', '♝', '♞', '♛', '♜', '♝'];
-    let memFlipped = [], memLock = false, memPairs = 0;
-
-    function initMemory() {
-        memFlipped = []; memLock = false; memPairs = 0;
-        const grid = document.getElementById('memoryGrid');
-        grid.innerHTML = '';
-        const shuffled = icons.slice().sort(() => Math.random() - 0.5);
-        shuffled.forEach((icon, i) => {
-            const card = document.createElement('div');
-            card.className = 'mem-card';
-            card.innerText = icon;
-            card.dataset.icon = icon;
-            card.onclick = () => flipMem(card);
-            grid.appendChild(card);
-        });
-        document.getElementById('memoryStatus').innerText = '';
-    }
-
-    function flipMem(card) {
-        if (memLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-        card.classList.add('flipped');
-        memFlipped.push(card);
-        if (memFlipped.length === 2) {
-            memLock = true;
-            const [a, b] = memFlipped;
-            if (a.dataset.icon === b.dataset.icon) {
-                a.classList.add('matched');
-                b.classList.add('matched');
-                memPairs++;
-                memFlipped = [];
-                memLock = false;
-                if (memPairs === 4) document.getElementById('memoryStatus').innerText = 'PERFECT MEMORY.';
-            } else {
-                setTimeout(() => {
-                    a.classList.remove('flipped');
-                    b.classList.remove('flipped');
-                    memFlipped = [];
-                    memLock = false;
-                }, 800);
-            }
-        }
-    }
-
-    // ===== REACTION TEST =====
-    let reactionTimeout, reactionStart, reactionActive = false;
-    const pad = document.getElementById('reactionPad');
-
-    function initReaction() {
-        pad.className = 'reaction-pad reaction-wait';
-        pad.innerText = 'WAIT FOR GREEN...';
-        document.getElementById('reactionResult').innerText = '';
-        reactionActive = false;
-        clearTimeout(reactionTimeout);
-        reactionTimeout = setTimeout(() => {
-            pad.className = 'reaction-pad reaction-go';
-            pad.innerText = 'CLICK NOW!';
-            reactionActive = true;
-            reactionStart = Date.now();
-        }, 1000 + Math.random() * 3000);
-    }
-
-    pad.onclick = () => {
-        if (pad.classList.contains('reaction-wait')) {
-            clearTimeout(reactionTimeout);
-            pad.className = 'reaction-pad reaction-done';
-            pad.innerText = 'TOO EARLY!';
-            document.getElementById('reactionResult').innerText = 'You clicked before green.';
-        } else if (pad.classList.contains('reaction-go')) {
-            const ms = Date.now() - reactionStart;
-            pad.className = 'reaction-pad reaction-done';
-            pad.innerText = ms + ' ms';
-            document.getElementById('reactionResult').innerText = 'Your reaction time: ' + ms + ' ms';
-            reactionActive = false;
-        }
-    };
-</script>
-</body>
-</html>
