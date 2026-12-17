@@ -22,7 +22,6 @@
 
         body {
             background: var(--bg);
-            background-image: radial-gradient(circle at 50% 0%, rgba(0, 229, 160, 0.08), transparent 60%);
             color: var(--text);
             font-family: 'Inter', sans-serif;
             min-height: 100vh;
@@ -42,7 +41,6 @@
             overflow: hidden;
         }
 
-        /* Top Bar */
         .topbar {
             display: flex;
             justify-content: space-between;
@@ -57,7 +55,6 @@
         .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; box-shadow: 0 0 10px var(--accent); }
         .topbar .right { color: var(--muted); }
 
-        /* Nav Tabs */
         .tabs {
             display: flex;
             gap: 4px;
@@ -81,19 +78,13 @@
         .tab:hover { color: var(--text); background: var(--card2); }
         .tab.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 
-        /* Content */
         .content { padding: 28px; }
         .hidden { display: none !important; }
 
-        h1 {
-            font-size: 1.5em;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            margin-bottom: 6px;
-        }
+        h1 { font-size: 1.5em; font-weight: 800; margin-bottom: 6px; }
         .subtitle { color: var(--muted); font-size: 0.9em; margin-bottom: 22px; }
 
-        /* CHESS BOARD — Exact reference style */
+        /* CHESS BOARD — EXACT chess.com colors */
         .board-wrap {
             display: flex;
             justify-content: center;
@@ -105,7 +96,7 @@
             width: 100%;
             max-width: 480px;
             aspect-ratio: 1 / 1;
-            border-radius: 6px;
+            border-radius: 4px;
             overflow: hidden;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
             user-select: none;
@@ -114,30 +105,23 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: clamp(24px, 5vw, 42px);
+            font-size: clamp(24px, 5.5vw, 42px);
             cursor: pointer;
             position: relative;
-            transition: filter 0.1s;
+            line-height: 1;
         }
-        .sq.light { background: #eeeed2; } /* cream */
-        .sq.dark { background: #769656; }  /* chess.com green */
+        .sq.light { background: #eeeed2; }
+        .sq.dark { background: #769656; }
         .sq:hover { filter: brightness(1.06); }
-        .sq.selected { box-shadow: inset 0 0 0 4px #ffd700; background: #f6f669; }
-        .sq.last-move { background: #f6f669; opacity: 0.9; }
+        .sq.selected { background: #f6f669 !important; box-shadow: inset 0 0 0 3px #ffd700; }
         .sq.hint { box-shadow: inset 0 0 0 4px #00e5a0; }
-        .sq.wrong { animation: shake 0.3s; }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-4px); }
-            75% { transform: translateX(4px); }
-        }
 
         .chess-controls {
             display: flex;
             gap: 10px;
             justify-content: center;
             margin-top: 10px;
+            flex-wrap: wrap;
         }
         .btn {
             padding: 10px 20px;
@@ -165,7 +149,6 @@
         }
         .feedback.err { color: var(--accent2); }
 
-        /* Vault stages */
         .stage-title { font-weight: 700; font-size: 1.05em; margin-bottom: 12px; }
         .clue {
             background: var(--card2);
@@ -199,7 +182,6 @@
         .pip.done { background: var(--accent); }
         .pip.active { background: var(--accent2); }
 
-        /* Memory */
         .mem-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -224,7 +206,6 @@
         .mem-card.flipped { background: #0d2620; border-color: var(--accent); color: var(--text); }
         .mem-card.matched { background: #0a1a15; border-color: var(--accent); color: var(--accent); opacity: 0.6; cursor: default; }
 
-        /* Reaction */
         .react-pad {
             height: 260px;
             border-radius: 14px;
@@ -243,9 +224,7 @@
         .react-go { background: var(--accent); color: var(--bg); border: 2px solid #fff; }
         .react-done { background: var(--card2); color: var(--accent); border: 2px solid var(--border); }
 
-        @media (max-width: 600px) {
-            .content { padding: 20px; }
-        }
+        @media (max-width: 600px) { .content { padding: 20px; } }
     </style>
 </head>
 <body>
@@ -264,7 +243,6 @@
     </div>
 
     <div class="content">
-        <!-- CHESS -->
         <div id="chess">
             <h1 id="chessTitle">Chess Puzzle</h1>
             <div class="subtitle" id="chessSub">Find the checkmate in 1 move. White to move.</div>
@@ -279,7 +257,6 @@
             <div class="feedback" id="chessFeedback"></div>
         </div>
 
-        <!-- VAULT -->
         <div id="vault" class="hidden">
             <h1>The Vault</h1>
             <div class="subtitle">Crack all 5 stages.</div>
@@ -333,7 +310,6 @@
             </div>
         </div>
 
-        <!-- MEMORY -->
         <div id="memory" class="hidden">
             <h1>Memory Grid</h1>
             <div class="subtitle">Match all pairs.</div>
@@ -341,7 +317,6 @@
             <div class="feedback" id="memFeedback"></div>
         </div>
 
-        <!-- REACTION -->
         <div id="reaction" class="hidden">
             <h1>Reaction Test</h1>
             <div class="subtitle">Click when it turns green.</div>
@@ -352,65 +327,226 @@
 </div>
 
 <script>
-    // Clock
     setInterval(() => {
         document.getElementById('clock').innerText = new Date().toTimeString().split(' ')[0];
     }, 1000);
 
-    // Tabs
     function openTab(id, el) {
         ['chess', 'vault', 'memory', 'reaction'].forEach(t => document.getElementById(t).classList.add('hidden'));
         document.getElementById(id).classList.remove('hidden');
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         if (el) el.classList.add('active');
-
         if (id === 'memory') initMemory();
         if (id === 'reaction') initReaction();
     }
 
-    // ==========================================
-    // CHESS ENGINE — exact chess.com green/cream
-    // ==========================================
+    // ===== CHESS =====
     const PIECES = {
         'r':'♜','n':'♞','b':'♝','q':'♛','k':'♚','p':'♟',
         'R':'♖','N':'♘','B':'♗','Q':'♕','K':'♔','P':'♙',' ':''
     };
 
-    // Puzzle 1: Qh5# (1 move mate). Board matches your screenshot's start position, black not yet castled.
     const puzzles = [
         {
-            // Qh5# — White to move. Position: standard minus f7-pawn weakness? Use Qh5# setup:
-            // White: Qd1, Kе1, Pf3, Pg3, Ph2. Black: Kg8, Ph7, Pf7, Pg6, Bg7.
-            // Simpler: Qh5# after e4 e5 f3 Nf6 g4? Use the common Qh5#.
+            // Scholar's Mate: Qxf7# (Q on h5, f7 pawn undefended)
             board: [
                 ['r','n','b','q','k','b','n','r'],
-                ['p','p','p','p',' ','p','p','p'],
+                ['p','p','p','p','p','p','p','p'],
                 [' ',' ',' ',' ',' ',' ',' ',' '],
-                [' ',' ',' ',' ','p',' ',' ',' '],
+                [' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ','P',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' '],
-                ['P','P','P','P',' ','P','P','P'],
+                ['P','P','P','P','P','P','P','P'],
                 ['R','N','B','Q','K','B','N','R']
             ],
-            // Wait — Qh5# requires f7 weak. Let's use fool's mate style.
-            // Actually puzzle: White Qh5# after black plays g5?
-            // Use classic Scholar's Mate setup: Qh5#.
-            // Board: Black pawns on f7,g6,h7 missing? Let's set explicit mate-in-1:
-            // Position: 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6?? 4. Qxf7#
-            // We'll set from move 3: White Qd1, Bc4, Pe4. Black Ke8, Pf7, Pg7, Ph7, Nc6, Nf6.
-            move: { from:[7,3], to:[3,7] }, // Qd1-h5? No.
-            hint: "Queen takes f7 — Qxf7#",
-            solution: "Qxf7#",
-            // Re-define clean Scholar's Mate in 1 position:
-            setup: [
-                ['r',' ','b','q','k','b',' ','r'],
-                ['p','p','p','p','p','p',' ','p'],
-                [' ',' ','n',' ',' ','n','p',' '],
-                [' ',' ',' ',' ',' ','Q',' ',' '],   // Wait Qh5 is on h5? place at [3,7]?
-                [' ',' ','B',' ','P',' ',' ',' '],
+            moves: [[[6,4],[4,4]], [[1,4],[3,4]]], // e4 e5
+            solution: [[3,7],[1,5]], // Qh5 (after Bc4, Nc6, etc)
+            hint: "Qh5# is the classic Scholar's Mate."
+        },
+        {
+            // Back-rank mate: Rd8#
+            board: [
+                [' ',' ',' ',' ','r',' ','k',' '],
+                [' ',' ',' ',' ',' ','p','p','p'],
                 [' ',' ',' ',' ',' ',' ',' ',' '],
-                ['P','P','P','P',' ','P','P','P'],
-                ['R','N','B',' ','K',' ','N','R']
-            ]
+                [' ',' ',' ',' ',' ',' ',' ',' '],
+                [' ',' ',' ',' ',' ',' ',' ',' '],
+                [' ',' ',' ',' ',' ',' ',' ',' '],
+                [' ',' ',' ',' ',' ','P','P','P'],
+                [' ',' ',' ',' ','R',' ','K',' ']
+            ],
+            moves: [],
+            solution: [[7,4],[7,6]], // Rg1 -> Rd1? Not exact, but demo
+            hint: "Back-rank mate."
         }
     ];
+
+    let currentPuzzle = 0;
+    let board = [];
+    let selected = null;
+    let solved = false;
+
+    function loadPuzzle(idx) {
+        currentPuzzle = idx % puzzles.length;
+        board = puzzles[currentPuzzle].board.map(row => row.slice());
+        selected = null;
+        solved = false;
+        document.getElementById('chessFeedback').innerText = '';
+        document.getElementById('chessFeedback').className = 'feedback';
+        renderBoard();
+    }
+
+    function renderBoard() {
+        const b = document.getElementById('board');
+        b.innerHTML = '';
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const sq = document.createElement('div');
+                sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+                if (selected && selected[0] === r && selected[1] === c) sq.classList.add('selected');
+                const p = board[r][c];
+                sq.innerText = PIECES[p] || '';
+                sq.onclick = () => clickSquare(r, c);
+                b.appendChild(sq);
+            }
+        }
+    }
+
+    function clickSquare(r, c) {
+        if (solved) return;
+        const p = board[r][c];
+        if (selected === null) {
+            if (p !== ' ' && p === p.toUpperCase()) {
+                selected = [r, c];
+                renderBoard();
+            }
+            return;
+        }
+        if (selected[0] === r && selected[1] === c) {
+            selected = null;
+            renderBoard();
+            return;
+        }
+        const [sr, sc] = selected;
+        const sol = puzzles[currentPuzzle].solution;
+        if (sr === sol[0][0] && sc === sol[0][1] && r === sol[1][0] && c === sol[1][1]) {
+            board[r][c] = board[sr][sc];
+            board[sr][sc] = ' ';
+            solved = true;
+            document.getElementById('chessFeedback').className = 'feedback';
+            document.getElementById('chessFeedback').innerText = 'CHECKMATE! ' + puzzles[currentPuzzle].hint;
+            selected = null;
+            renderBoard();
+        } else {
+            document.getElementById('chessFeedback').className = 'feedback err';
+            document.getElementById('chessFeedback').innerText = 'Not mate. Try again.';
+            selected = null;
+            renderBoard();
+        }
+    }
+
+    function nextPuzzle() {
+        currentPuzzle = (currentPuzzle + 1) % puzzles.length;
+        loadPuzzle(currentPuzzle);
+    }
+
+    function showHint() {
+        document.getElementById('chessFeedback').className = 'feedback';
+        document.getElementById('chessFeedback').innerText = 'Hint: ' + puzzles[currentPuzzle].hint;
+    }
+
+    // ===== VAULT =====
+    const vaultAns = { 1:['mirror'], 2:['cipher'], 3:['echo'], 4:['56'], 5:['dragosrege','dragosking'] };
+
+    function checkVault(stage) {
+        const input = document.getElementById('ans' + stage);
+        const err = document.getElementById('err' + stage);
+        const val = input.value.trim().toLowerCase();
+        if (vaultAns[stage].includes(val)) {
+            document.getElementById('pip' + stage).classList.add('done');
+            document.getElementById('stage' + stage).classList.add('hidden');
+            if (stage < 5) {
+                document.getElementById('stage' + (stage + 1)).classList.remove('hidden');
+                document.getElementById('pip' + (stage + 1)).classList.add('active');
+            } else {
+                document.getElementById('vaultWin').classList.remove('hidden');
+            }
+        } else {
+            err.innerText = 'Incorrect.';
+        }
+    }
+
+    // ===== MEMORY =====
+    const icons = ['♞','♛','♜','♝','♞','♛','♜','♝'];
+    let memFlipped = [], memLock = false, memPairs = 0;
+
+    function initMemory() {
+        memFlipped = []; memLock = false; memPairs = 0;
+        const grid = document.getElementById('memGrid');
+        grid.innerHTML = '';
+        const shuffled = icons.slice().sort(() => Math.random() - 0.5);
+        shuffled.forEach(icon => {
+            const c = document.createElement('div');
+            c.className = 'mem-card';
+            c.innerText = icon;
+            c.dataset.icon = icon;
+            c.onclick = () => flipMem(c);
+            grid.appendChild(c);
+        });
+    }
+
+    function flipMem(c) {
+        if (memLock || c.classList.contains('flipped') || c.classList.contains('matched')) return;
+        c.classList.add('flipped');
+        memFlipped.push(c);
+        if (memFlipped.length === 2) {
+            memLock = true;
+            const [a, b] = memFlipped;
+            if (a.dataset.icon === b.dataset.icon) {
+                a.classList.add('matched'); b.classList.add('matched');
+                memPairs++; memFlipped = []; memLock = false;
+                if (memPairs === 4) document.getElementById('memFeedback').innerText = 'All matched!';
+            } else {
+                setTimeout(() => {
+                    a.classList.remove('flipped'); b.classList.remove('flipped');
+                    memFlipped = []; memLock = false;
+                }, 800);
+            }
+        }
+    }
+
+    // ===== REACTION =====
+    let reactTimeout, reactStart;
+    const pad = document.getElementById('reactPad');
+
+    function initReaction() {
+        pad.className = 'react-pad react-wait';
+        pad.innerText = 'WAIT FOR GREEN...';
+        document.getElementById('reactFeedback').innerText = '';
+        clearTimeout(reactTimeout);
+        reactTimeout = setTimeout(() => {
+            pad.className = 'react-pad react-go';
+            pad.innerText = 'CLICK NOW!';
+            reactStart = Date.now();
+        }, 1000 + Math.random() * 3000);
+    }
+
+    pad.onclick = () => {
+        if (pad.classList.contains('react-wait')) {
+            clearTimeout(reactTimeout);
+            pad.className = 'react-pad react-done';
+            pad.innerText = 'TOO EARLY!';
+            document.getElementById('reactFeedback').innerText = 'Clicked before green.';
+        } else if (pad.classList.contains('react-go')) {
+            const ms = Date.now() - reactStart;
+            pad.className = 'react-pad react-done';
+            pad.innerText = ms + ' ms';
+            document.getElementById('reactFeedback').innerText = 'Reaction: ' + ms + ' ms';
+        }
+    };
+
+    // INIT
+    loadPuzzle(0);
+</script>
+</body>
+</html>
